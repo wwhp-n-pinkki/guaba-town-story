@@ -1,0 +1,47 @@
+{
+  "_doc": "固定角色花名册：用户说 name 时用这个角色。plan.json 里用 id 当 actor key（cast 里映射到 avatar），并在每个该角色出场的 beat 里加 {\"who\": id, \"do\": \"face\", \"face\": id, \"at\": 0} 让他用这张自定义脸。工具：python tools/cast_custom.py faces / thumbs 裁切框 crop=[x0,y0,x1,y1]（原图像素，正方形，框住脸/头），radius=圆角占边长比例；faces 命令会裁剪、放大到 1024 并加圆角透明。",
+  "cast": {
+    "yule": {
+      "name": "娱乐",
+      "avatar": "red",
+      "face": "yule",
+      "src": "my-notes/custom_faces_src/1.jpg",
+      "note": "兜帽深蓝星空少年，冷脸",
+      "crop": [
+        258,
+        170,
+        438,
+        350
+      ],
+      "radius": 0.12
+    },
+    "laocai": {
+      "name": "牢菜",
+      "avatar": "jax",
+      "face": "laocai",
+      "src": "my-notes/custom_faces_src/2.jpg",
+      "note": "史迪奇叼玫瑰，张嘴笑",
+      "crop": [
+        90,
+        30,
+        450,
+        390
+      ],
+      "radius": 0.12
+    },
+    "yingrong": {
+      "name": "影融",
+      "avatar": "theo",
+      "face": "yingrong",
+      "src": "my-notes/custom_faces_src/3.jpg",
+      "note": "手绘巫师帽小人，举“寄”字牌",
+      "crop": [
+        243,
+        400,
+        483,
+        640
+      ],
+      "radius": 0.1
+    }
+  }
+}

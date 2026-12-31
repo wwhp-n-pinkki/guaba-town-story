@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------- your private stuff
+keys.env
+settings.json
+
+# ---------------------------------------------------------------- dependencies & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.eggs/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+node_modules/
+.cache/
+
+# ---------------------------------------------------------------- generated while rendering
+# clip work dirs: frames/, segs/, audio parts, vo.wav, out.mp4, contact sheets ...
+bounce/clips/*
+!bounce/clips/.keep
+bounce/out/
+cast_lineup.png
+*.log
+*.part
+*.tmp
+
+# asset / model download cache
+assets/cache/
+
+# third-party copyrighted BGM (not redistributable; see my-notes/剧本_瓜巴小镇.md)
+assets/generated/bgm/
+
+# picture-head texture variants (32 MB, regenerated: python tools/cast_custom.py faces)
+assets/generated/heads/
+
+# ---------------------------------------------------------------- your own notes
+FILMING_NOTES.md
+
+# ---------------------------------------------------------------- local tooling
+.claude/
