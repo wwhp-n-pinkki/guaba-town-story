@@ -161,6 +161,11 @@ def cmd_check(a):
                 print("beat %2d picture waiver %r: %s   <- show the user" % (i, word, why))
             for x in warn:
                 print("beat %2d picture warning: %s" % (i, x))
+    MAX_SHOT = 3.05
+    try:
+        MAX_SHOT = float(json.load(open(pp, encoding="utf8")).get("max_shot", 3.05))
+    except Exception:
+        pass
     for i, seg in enumerate(st.SEGMENTS):
         name, t0, t1, set_name = seg[:4]
         os.environ["SEG"] = str(i)
@@ -174,8 +179,8 @@ def cmd_check(a):
         msgs += shot_check.check(S)
         cuts = sorted([c[0] for c in S.cuts] + [S.duration])
         for c0, c1 in zip(cuts, cuts[1:]):
-            if c1 - c0 > 3.05:
-                msgs.append("shot %.1f-%.1fs is %.1fs long (max 3 s)" % (c0, c1, c1 - c0))
+            if c1 - c0 > MAX_SHOT:
+                msgs.append("shot %.1f-%.1fs is %.1fs long (max %.2f s)" % (c0, c1, c1 - c0, MAX_SHOT))
         if i == 0:
             ok, what = _hook_action(S)
             if not ok:

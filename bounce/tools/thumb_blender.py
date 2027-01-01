@@ -217,7 +217,7 @@ if job["mode"] == "lineup":
     cam.data.type = "ORTHO"
     w, h = cols * 4.2, rows * 9.0
     R.resolution_x, R.resolution_y = 2400, int(2400 * h / w * 1.05)
-    cam.data.ortho_scale = w * 1.05
+    cam.data.ortho_scale = (h if R.resolution_y > R.resolution_x else w) * 1.05   # Blender fits ortho to the longer side
     cam.location = ((cols - 1) * 4.2 / 2, 40, -(rows - 1) * 9.0 / 2 + 2.0)
     cam.rotation_mode = "XYZ"
     cam.rotation_euler = (math.radians(90), 0, math.radians(180))

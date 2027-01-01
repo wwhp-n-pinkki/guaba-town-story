@@ -14,6 +14,9 @@ ATLAS_W, ATLAS_H = 1024, 512
 
 
 def roblox_content_dir():
+    env = os.environ.get("ROBLOX_CONTENT_DIR")
+    if env and os.path.isdir(os.path.join(env, "avatar", "compositing")):
+        return env                       # extracted Roblox content-avatar.zip (no Roblox install needed)
     base = os.path.join(os.environ["LOCALAPPDATA"], "Roblox", "Versions")
     hits = glob.glob(os.path.join(base, "*", "content", "avatar", "compositing"))
     if not hits:

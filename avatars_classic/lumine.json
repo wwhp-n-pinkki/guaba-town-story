@@ -1,0 +1,43 @@
+{
+  "name": "lumine",
+  "role": "\u65c5\u884c\u8005\u00b7\u8367 (\u539f\u795e, Roblox \u793e\u533a\u7248)",
+  "height": 1.0,
+  "body_colors": {
+    "head": "#EAB892",
+    "torso": "#EAB892",
+    "left_arm": "#EAB892",
+    "right_arm": "#EAB892",
+    "left_leg": "#EAB892",
+    "right_leg": "#EAB892"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    124543973194988,
+    18835497928,
+    104499651294215
+  ],
+  "shirt": 10066178403,
+  "pants": 10066178667,
+  "tints": {
+    "124543973194988": [
+      1.0,
+      0.78,
+      0.3
+    ]
+  },
+  "adjust": {
+    "124543973194988": {
+      "scale": 0.9,
+      "about": [
+        0,
+        0.6,
+        0
+      ],
+      "shift": [
+        0,
+        0.1,
+        0
+      ]
+    }
+  }
+}

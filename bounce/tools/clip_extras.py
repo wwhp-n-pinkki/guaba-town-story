@@ -66,14 +66,15 @@ def _text_layer(W, H, lines, scale=1.0):
         col = _hex(ln.get("color", "#FFFFFF"))
         stroke = max(2, int(round(px * ln.get("stroke", 0.11))))
         y = ln.get("y", 0.3) * H
+        x = ln.get("x", 0.5) * W
         # shadow
         sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         ds = ImageDraw.Draw(sh)
-        ds.text((W / 2 + stroke * 0.5, y + stroke * 1.1), text, font=f, anchor="mm", fill=(0, 0, 0, 150),
+        ds.text((x + stroke * 0.5, y + stroke * 1.1), text, font=f, anchor="mm", fill=(0, 0, 0, 150),
                 stroke_width=stroke, stroke_fill=(0, 0, 0, 150))
         layer = Image.alpha_composite(layer, sh.filter(ImageFilter.GaussianBlur(max(1.5, stroke * 0.9))))
         d = ImageDraw.Draw(layer)
-        d.text((W / 2, y), text, font=f, anchor="mm", fill=col + (255,), stroke_width=stroke,
+        d.text((x, y), text, font=f, anchor="mm", fill=col + (255,), stroke_width=stroke,
                stroke_fill=(0, 0, 0, 255))
     return layer
 
@@ -135,6 +136,7 @@ def apply(fdir, clip, spec, fps):
     cards = [o for o in ops if o["op"] == "card"]
     fades = [o for o in ops if o["op"] == "white_fade"]
     monts = [o for o in ops if o["op"] == "montage"]
+    blacks = [o for o in ops if o["op"] == "black"]
     # montage: sequential target frames starting at t0
     mont_src = {}
     for m in monts:
@@ -169,9 +171,13 @@ def apply(fdir, clip, spec, fps):
             if f["t0"] - 1e-6 <= t < f["t1"]:
                 u = (t - f["t0"]) / max(1e-6, f["t1"] - f["t0"])
                 live_f.append(f.get("a0", 0.0) + (f.get("a1", 0.0) - f.get("a0", 0.0)) * u)
-        if not (is_m or live_c or live_f):
+        live_b = any(b["t0"] - 1e-6 <= t < b["t1"] for b in blacks)
+        if not (is_m or live_c or live_f or live_b):
             continue
-        img = _load_frame(mont_src[n], (W, H)) if is_m else Image.open(path).convert("RGB")
+        if live_b:
+            img = Image.new("RGB", (W, H), (0, 0, 0))
+        else:
+            img = _load_frame(mont_src[n], (W, H)) if is_m else Image.open(path).convert("RGB")
         base = img.convert("RGBA")
         for c in live_c:
             base = _draw_card(base, c, t)

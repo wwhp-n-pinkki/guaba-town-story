@@ -143,6 +143,14 @@ def build(spec_path, out_root=None):
         Rinv = np.array(arot).reshape(3, 3).T
         shift = np.array(anchor) - Rinv @ np.array(apos)
         g = geo(m, scale=scale, offset=offset, rot=Rinv.reshape(9), shift=shift)
+        adj = (spec.get("adjust") or {}).get(str(aid))
+        if adj:                       # optional fine-tuning of a community item (spec "adjust": {id: {scale, about, shift}})
+            A = np.array(adj.get("about", (0, 0, 0)), dtype=np.float64)
+            V = (np.array(g["verts"]) - A) * float(adj.get("scale", 1.0)) + A + np.array(adj.get("shift", (0, 0, 0)))
+            g["verts"] = np.round(V, 5).tolist()
+        tt = (spec.get("tints") or {}).get(str(aid))
+        if tt:                        # optional colour tint (spec "tints": {id: [r, g, b]})
+            tint = tuple(float(a) * float(b) for a, b in zip(tint, tt))
         tex = None
         if tex_ref:
             tex = "acc_%d.png" % aid

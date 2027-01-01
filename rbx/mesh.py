@@ -44,12 +44,41 @@ def _read_verts(data, off, n, size):
     return verts, normals, uvs, colors
 
 
+def _parse_coremesh(data, version):
+    """Version 6/7+ 'COREMESH' files: the mesh is Draco-compressed (needs DracoPy)."""
+    body = data[data.index(b"\n") + 1:]
+    i = body.find(b"DRACO")
+    if i < 0:
+        raise MeshError("unsupported mesh version %s" % version)
+    try:
+        import DracoPy
+    except ImportError:
+        raise MeshError("mesh %s is Draco-compressed; run: pip install DracoPy" % version)
+    j = body.find(b"LODS", i)
+    m = DracoPy.decode(body[i:j] if j > i else body[i:])
+    verts = [tuple(float(x) for x in p) for p in m.points]
+    uv = m.tex_coord
+    uvs = [(float(u), float(v)) for u, v in uv] if uv is not None else [(0.0, 0.0)] * len(verts)
+    normals = None
+    for a in m.attributes:
+        if a["attribute_type"] in (1, 4) and a["num_components"] == 3 and a["unique_id"] != 0:
+            normals = [tuple(float(x) for x in n) for n in a["data"]]
+            break
+    if normals is None:
+        normals = [(0.0, 0.0, 1.0)] * len(verts)
+    faces = [tuple(int(x) for x in f) for f in m.faces]
+    return dict(version=version + " (draco)", verts=verts, normals=normals, uvs=uvs,
+                colors=None, faces=faces)
+
+
 def parse_mesh(data):
     if not data.startswith(b"version "):
         raise MeshError("not a Roblox mesh: %r" % data[:16])
     version = data[8:12].decode()
     if version.startswith("1."):
         return _parse_v1(data, version)
+    if b"COREMESH" in data[:64]:
+        return _parse_coremesh(data, version)
     off = data.index(b"\n") + 1
     major = version[0]
     if major == "2":

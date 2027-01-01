@@ -185,9 +185,9 @@ def synth_edge(text, out_wav, bounds_json):
     os.remove(raw)
 
 
-def synth_breeze(text, out_wav, seed):
+def synth_breeze(text, out_wav, seed, instr=None):
     body = json.dumps({"model": "tts-1", "voice": BREEZE_VOICE, "response_format": "wav", "input": text,
-                       "instructions": BREEZE_INSTR, "seed": seed}).encode("utf8")
+                       "instructions": instr or BREEZE_INSTR, "seed": seed}).encode("utf8")
     req = urllib.request.Request(BREEZE_URL, data=body, headers={"Content-Type": "application/json"})
     data = urllib.request.urlopen(req, timeout=600).read()
     raw = out_wav + ".24k.wav"
@@ -200,7 +200,8 @@ def process_beat(i, b, pdir):
     text = b["text"]
     voice = b.get("voice", "breeze")
     toks = Z.tokenize(text)
-    h = hashlib.md5((voice + "|" + text).encode("utf8")).hexdigest()[:10]
+    extra = (b.get("breeze_instr") or "") + "|" + str(b.get("breeze_speed") or "")
+    h = hashlib.md5((voice + "|" + text + ("|" + extra if extra != "|" else "")).encode("utf8")).hexdigest()[:10]
     part = os.path.join(pdir, "b%02d_%s_%s.wav" % (i, voice, h))
     if not os.path.exists(part):
         wav = part + ".src.wav"
@@ -216,7 +217,7 @@ def process_beat(i, b, pdir):
                 raise RuntimeError("edge failed for beat %d" % i)
         else:
             t0 = time.time()
-            synth_breeze(text, wav, 100 + i)
+            synth_breeze(text, wav, 100 + i, instr=b.get("breeze_instr"))
             print("breeze beat %d: %d chars, %.1fs gen" % (i, len(text), time.time() - t0), flush=True)
     if voice == "edge":
         raw = read_wav(part + ".src.wav")
@@ -242,6 +243,9 @@ def process_beat(i, b, pdir):
         spd = 1.0
         if rate < 4.6 and dur > 1.2:
             spd = min(1.22, 4.6 / rate)
+        want = float(b.get("breeze_speed") or 1.0)
+        if want > 1.02:
+            spd = max(spd, min(1.6, want))
         if spd > 1.02:
             tmp = part + ".tmp.wav"
             write_wav(tmp, tight)
@@ -302,6 +306,18 @@ def main(clip):
               timing_source="mixed: edge WordBoundary (character lines) + Breeze weights (narration)", tempo=1.0)
     json.dump(tm, open(os.path.join(clip, "timings.json"), "w", encoding="utf8"), ensure_ascii=False, indent=0)
     json.dump(meta, open(os.path.join(adir, "mixed_meta.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
+    if plan.get("sentence_captions"):                 # whole-sentence subtitle list for story_render.py
+        caps = []
+        for i, b in enumerate(beats):
+            if b.get("no_caption"):
+                continue
+            text = b["text"].replace("「", "").replace("」", "")
+            if text.endswith("。"):
+                text = text[:-1]
+            hl = [h for h in (b.get("hl") or []) if h in text]
+            caps.append(dict(t0=round(max(0.0, meta[i]["t0"] - 0.06), 3), t1=round(meta[i]["t1"] + 0.24, 3),
+                             text=text, hl=hl))
+        json.dump(caps, open(os.path.join(clip, "sentence_caps.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
     # stale single-voice artefacts from earlier runs
     for stale in ("vo_raw.mp3", "vo_raw.wav", "vo_raw.boundaries.json", "captions.json"):
         p = os.path.join(adir, stale)

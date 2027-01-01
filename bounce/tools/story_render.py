@@ -111,12 +111,20 @@ if os.path.exists(cp):                         # show the spoken language
     c = json.load(open(cp, encoding="utf8"))
     words, times = c["words"], c["times"]
 caps = []
-for k, w in enumerate(words):
-    t0 = times[k][0]
-    t1 = times[k + 1][0] if k + 1 < len(words) else tm["duration"]
-    text = Z.strip_punct(w).lower()   # Latin and Chinese punctuation alike (Chinese words are 词组 already)
-    if text:
-        caps.append([t0, t1, text, "word"])
+scp = os.path.join(clip, "sentence_caps.json")     # whole-sentence captions (瓜巴镇 rule 2026-01-01)
+if os.path.exists(scp):
+    for c in json.load(open(scp, encoding="utf8")):
+        entry = [c["t0"], c["t1"], c["text"], "sentence"]
+        if c.get("hl"):
+            entry.append(c["hl"])
+        caps.append(entry)
+else:
+    for k, w in enumerate(words):
+        t0 = times[k][0]
+        t1 = times[k + 1][0] if k + 1 < len(words) else tm["duration"]
+        text = Z.strip_punct(w).lower()   # Latin and Chinese punctuation alike (Chinese words are 词组 already)
+        if text:
+            caps.append([t0, t1, text, "word"])
 data = dict(fps=FPS, captions=caps, effects=[])
 post.captions(fdir, data)
 

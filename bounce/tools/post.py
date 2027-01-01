@@ -54,6 +54,11 @@ STYLES = {
 WORD_FONTS = [(os.path.join(ROOT, "assets", "fonts", "Fredoka-var.ttf"), (700, 100))] + TITLE_FONTS
 STYLES["word"] = dict(fonts=WORD_FONTS, cap=34.0 / 540, base=0.61, pitch=56 / 960, stroke=5.0 / 540, track=0.0,
                       wrap=0.9, color=(255, 255, 255), pop=True)
+# "sentence": the whole spoken sentence at once, lower third, white with thick black stroke, keywords in yellow
+# (瓜巴镇 rule 2026-01-01: one caption = one whole sentence, shown from the first word to the sentence end)
+STYLES["sentence"] = dict(fonts=WORD_FONTS, cap=31.0 / 540, base=0.705, pitch=50 / 960, stroke=4.6 / 540, track=0.0,
+                          wrap=0.86, color=(255, 255, 255), pop=True)
+HL_COLOR = (255, 210, 30)
 _font_cache = {}
 
 
@@ -146,8 +151,25 @@ def _layout(img, text, style, baseline_px=None, scale=1.0):
     return out, out[-1][2] if out else y
 
 
-def _render(img, items, color, shadow=True):
+def _hl_indices(items, hl):
+    """character indices (over the concatenated wrapped lines) of every highlighted substring"""
+    if not hl:
+        return set()
+    full = "".join(it[0] for it in items)
+    out = set()
+    for sub in hl:
+        if not sub:
+            continue
+        k = full.find(sub)
+        while k >= 0:
+            out.update(range(k, k + len(sub)))
+            k = full.find(sub, k + 1)
+    return out
+
+
+def _render(img, items, color, shadow=True, hl=None):
     W, H = img.size
+    yellow = _hl_indices(items, hl)
     if shadow:
         sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
         d = ImageDraw.Draw(sh)
@@ -159,21 +181,26 @@ def _render(img, items, color, shadow=True):
         img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(max(1.0, sw * 1.1))))
     d = ImageDraw.Draw(img)
     for pass_ in ("stroke", "fill"):           # all strokes first so neighbouring letters' strokes never cover fills
+        g = 0
         for ln, x, y, font, track, sw in items:
             xs, _ = _advances(font, ln, track)
-            for ch, cx in zip(ln, xs):
+            for k, (ch, cx) in enumerate(zip(ln, xs)):
                 if pass_ == "stroke":
                     d.text((x + cx, y), ch, font=font, anchor="ls", fill=(0, 0, 0, 255), stroke_width=sw,
                            stroke_fill=(0, 0, 0, 255))
                 else:
-                    d.text((x + cx, y), ch, font=font, anchor="ls", fill=color + (255,))
+                    col = HL_COLOR if (g + k) in yellow else color
+                    d.text((x + cx, y), ch, font=font, anchor="ls", fill=col + (255,))
+            g += len(ln)
 
 
 def _draw_caps(img, live, t, fps):
     """live: [(t0, t1, text, style)] -> draws title(s) first, then subs under the last title line."""
     last_title_base = None
-    order = {"title": 0, "big": 1, "voice": 2, "scream": 2, "sub": 3}
-    for t0, t1, text, style in sorted(live, key=lambda c: order.get(c[3], 9)):
+    order = {"title": 0, "big": 1, "voice": 2, "scream": 2, "sentence": 2, "sub": 3}
+    live_hl = {id(c): (c[4] if len(c) > 4 else None) for c in live}
+    for c in sorted(live, key=lambda c: order.get(c[3], 9)):
+        t0, t1, text, style = c[0], c[1], c[2], c[3]
         style = style if style in STYLES else "title"
         st = STYLES[style]
         scale = 1.0
@@ -188,7 +215,7 @@ def _draw_caps(img, live, t, fps):
         items, lb = _layout(img, text, style, base, scale)
         if style == "title":
             last_title_base = lb
-        _render(img, items, st["color"])
+        _render(img, items, st["color"], hl=(live_hl.get(id(c)) if live_hl else None))
 
 
 def _flash_alpha(effects, t):
