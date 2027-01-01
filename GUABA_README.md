@@ -6,20 +6,21 @@
 
 - `bounce/`、`audio_tools/`、`tools/`、`examples/` 等引擎源码及中文改造（jieba 分词、edge-tts WordBoundary 时间表、Noto Sans SC 字幕、整头图片替换 + 神态叠层、`maggot` 蛆模型、`skeleton` 骨架光效、`clip_extras` 字卡/混剪等）
 - `assets/` 素材（`cache/` 为下载缓存已忽略）
-- `my-notes/`：`剧本_瓜巴小镇.md`（完整剧本提示词 v3）、`_build_guaba.py`（生成 5 段 script.txt + plan.json）、`_guaba_voice.py`（旁白=本地 Breeze 音色 dafeiyu，角色台词=edge 云希）、`_make_extras.py`（标题字卡/混剪/彩蛋/连续 BGM）、`cast_custom.json` 与 `custom_faces_src/`（娱乐/牢菜/影融 三个固定角色源图）
+- `my-notes/`：`剧本_瓜巴小镇.md`（完整剧本提示词 v3）、`_build_guaba.py`（生成 5 段 script.txt + plan.json）、`_guaba_voice.py`（旁白=本地 Breeze 音色 dafeiyu，角色台词=edge 云希）、`_make_extras.py`（标题字卡/混剪/彩蛋/连续 BGM）、`cast_custom.json` 与 `custom_faces_src/`（娱乐/牢菜/影融/牛子 四个固定角色源图）
 
-## 三个固定角色（娱乐 / 牢菜 / 影融）
+## 四个固定角色（娱乐 / 牢菜 / 影融 / 牛子）
 
-引擎自带 33 个角色（见 `assets/cast_lineup.jpg` 与根目录 README），**娱乐、牢菜、影融不在那 33 个里**——
-他们是本仓库用「图片头」功能固定的三个自定义角色：
+引擎自带 33 个角色（见 `assets/cast_lineup.jpg` 与根目录 README），**娱乐、牢菜、影融、牛子不在那 33 个里**——
+他们是本仓库用「图片头」功能固定的四个自定义角色：
 
 | 名字 | id / face 名 | 复用身体 | 头部图片 | 源图 |
 |---|---|---|---|---|
 | 娱乐 | `yule` | `red`（红上衣） | `assets/generated/heads/yule.png`（整头替换） | `my-notes/custom_faces_src/1.jpg` |
 | 牢菜 | `laocai` | `jax` | `assets/generated/heads/laocai.png` | `my-notes/custom_faces_src/2.jpg` |
 | 影融 | `yingrong` | `theo` | `assets/generated/heads/yingrong.png` | `my-notes/custom_faces_src/3.jpg` |
+| 牛子 | `niuzi` | `nora` | `assets/generated/heads/niuzi.png` | `my-notes/custom_faces_src/4.jpg` |
 
-![三个自定义角色](assets/custom_cast.jpg)
+![四个自定义角色](assets/custom_cast.jpg)
 
 - 角色表：`my-notes/cast_custom.json`；生成/重建：`python tools/cast_custom.py faces`
 - 整头图片头：只让立方体**正面**显示图片，其余五面是该角色原本的头部肤色，不出现方块表情脸

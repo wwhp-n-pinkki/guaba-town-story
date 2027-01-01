@@ -42,6 +42,20 @@
         640
       ],
       "radius": 0.1
+    },
+    "niuzi": {
+      "name": "牛子",
+      "avatar": "nora",
+      "face": "niuzi",
+      "src": "my-notes/custom_faces_src/4.jpg",
+      "note": "蓝发贝雷帽少女，撑伞微笑",
+      "crop": [
+        235,
+        225,
+        875,
+        865
+      ],
+      "radius": 0.12
     }
   }
 }

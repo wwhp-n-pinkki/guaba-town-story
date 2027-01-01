@@ -6,14 +6,14 @@ describe the idea; **Claude writes it, stages it, voices it and renders it** on 
 
 ![The 33 characters that come with it](assets/cast_lineup.jpg)
 
-> **本仓库的改编：《瓜巴镇·臭区组合》** — 上图是引擎自带的 33 个角色。本仓库另外固定了三个自定义角色
-> **娱乐 / 牢菜 / 影融**：他们不是新头像文件，而是分别复用 `red` / `jax` / `theo` 的身体，把**整个头换成各自的图片**
+> **本仓库的改编：《瓜巴镇·臭区组合》** — 上图是引擎自带的 33 个角色。本仓库另外固定了四个自定义角色
+> **娱乐 / 牢菜 / 影融 / 牛子**：他们不是新头像文件，而是分别复用 `red` / `jax` / `theo` / `nora` 的身体，把**整个头换成各自的图片**
 > （`tools/cast_custom.py` 生成 `assets/generated/heads/<id>.png`，渲染器只让正脸显示图片、其余五面用肤色），
 > 情绪用叠在图片上的神态（脸红、爱心、眼泪、汗珠、发白、怒气、疼痛）表现，不换方块表情脸：
 >
-> ![三个自定义角色：娱乐、牢菜、影融](assets/custom_cast.jpg)
+> ![四个自定义角色：娱乐、牢菜、影融、牛子](assets/custom_cast.jpg)
 >
-> 角色设定在 `my-notes/cast_custom.json`，三张源图在 `my-notes/custom_faces_src/`，剧本与制作脚本在
+> 角色设定在 `my-notes/cast_custom.json`，四张源图在 `my-notes/custom_faces_src/`，剧本与制作脚本在
 > [my-notes/剧本_瓜巴小镇.md](my-notes/剧本_瓜巴小镇.md)，整体说明见 [GUABA_README.md](GUABA_README.md)。
 
 **Cost:** everything is free except Claude. You need a **Claude Pro plan** (or higher) to use Claude Code. Voices,
